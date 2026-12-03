@@ -2,7 +2,7 @@
 %global summary Python client for DCI control server for the remote CIs
 
 Name:           python-%{srcname}
-Version:        4.2.0
+Version:        4.3.0
 Release:        1.VERS%{?dist}
 Summary:        %{summary}
 
@@ -59,6 +59,10 @@ install -d %{buildroot}%{_bindir} %{buildroot}%{_datadir}/python-%{srcname}
 
 
 %changelog
+* Thu Dec 10 2026 François Charlier <fcharlie@redhat.com> 4.3.0-1
+- cli: Print an error message on API errors
+- cli: Exit with a non-zero status on API errors
+
 * Fri Aug 21 2026 Tony Garcia <tonyg@redhat.com> 4.2.0-1
 - Add redact to create file
 
