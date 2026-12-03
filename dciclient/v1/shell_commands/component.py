@@ -18,6 +18,7 @@ from dciclient.v1.utils import active_string, validate_json, get_search_params
 
 from dciclient.v1.api import component
 from dciclient.v1.api import topic
+from dciclient.v1.shell_commands.http_errors import handle_http_error
 
 
 def list(context, args):
@@ -74,7 +75,9 @@ def file_list(context, args):
 
 
 def file_delete(context, args):
-    component.file_delete(context, id=args.id, file_id=args.file_id, etag=args.etag)
+    return component.file_delete(
+        context, id=args.id, file_id=args.file_id, etag=args.etag
+    )
 
 
 def update(context, args):
@@ -92,6 +95,7 @@ def update(context, args):
     }
 
     component_info = component.get(context, args.id)
+    handle_http_error(component_info)
     params["etag"] = component_info.json()["component"]["etag"]
     params["data"] = validate_json(context, "data", params["data"])
     params["state"] = active_string(params["state"])
