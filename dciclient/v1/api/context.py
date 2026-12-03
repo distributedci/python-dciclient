@@ -206,6 +206,7 @@ def build_sso_context(
             "password": password,
         }
         result = requests.Session().post(url, data=data)
+        result.raise_for_status()
         return result.json()["access_token"]
 
     token_path = os.path.join(os.environ["HOME"], ".cache", "dci_token")
