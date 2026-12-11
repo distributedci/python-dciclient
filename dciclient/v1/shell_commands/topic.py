@@ -18,6 +18,7 @@ import json
 import sys
 from dciclient.v1.api import topic
 from dciclient.v1.utils import active_string, get_search_params
+from dciclient.v1.shell_commands.http_errors import handle_http_error
 
 COLUMNS = ["id", "name", "state", "export_control", "product_id", "component_types"]
 
@@ -80,6 +81,7 @@ def show(context, args):
 def download_pull_secret(context, args):
     topic_name = args.topic
     get_topics = topic.list(context, where=f"name:{topic_name}")
+    handle_http_error(get_topics)
     topics = get_topics.json()["topics"]
     if len(topics) == 0:
         print(f"Topic {topic_name} does not exist.")

@@ -17,6 +17,7 @@
 from dciclient.v1.api import file as dci_file
 from dciclient.v1.api import job
 from dciclient.v1.utils import active_string, get_search_params, get_es_search_params
+from dciclient.v1.shell_commands.http_errors import handle_http_error
 
 
 def list(context, args):
@@ -54,6 +55,7 @@ def update(context, args):
     }
 
     job_info = job.get(context, args.id)
+    handle_http_error(job_info)
     params["etag"] = job_info.json()["job"]["etag"]
     params["state"] = active_string(params["state"])
     return job.update(context, id=args.id, **params)
@@ -66,6 +68,7 @@ def list_results(context, args):
 
 def output(context, args):
     result = job.list_jobstates(context, id=args.id, sort="created_at")
+    handle_http_error(result)
     jobstates = result.json()["jobstates"]
 
     res = []
@@ -73,8 +76,11 @@ def output(context, args):
         f_l = job.list_files(
             context, id=args.id, where="jobstate_id:" + js["id"], sort="created_at"
         )
+        handle_http_error(f_l)
         for f in f_l.json()["files"]:
-            res.append(dci_file.content(context, id=f["id"]).text)
+            content = dci_file.content(context, id=f["id"])
+            handle_http_error(content)
+            res.append(content.text)
     return res
 
 

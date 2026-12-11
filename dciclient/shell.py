@@ -16,21 +16,27 @@
 
 import os
 import sys
+
 from dciclient.v1.shell_commands.cli import parse_arguments
 from dciclient.v1.shell_commands import columns
 from dciclient.v1.shell_commands import context as dci_context
 from dciclient.v1.shell_commands.runner import run
+from dciclient.v1.shell_commands.http_errors import (
+    call_with_http_error_handling,
+    handle_http_error,
+)
 from dciclient.printer import print_response
 
 
 def main():
     args = parse_arguments(sys.argv[1:], os.environ)
-    context = dci_context.build_context(args)
+    context = call_with_http_error_handling(dci_context.build_context, args)
 
     if not context:
         print("No credentials provided.")
         sys.exit(1)
 
-    response = run(context, args)
+    response = call_with_http_error_handling(run, context, args)
+    handle_http_error(response)
     _columns = columns.get_columns(args)
     print_response(response, args.format, args.verbose, _columns)

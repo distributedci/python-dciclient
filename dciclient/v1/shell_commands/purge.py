@@ -15,6 +15,7 @@
 # under the License.
 
 from dciclient.v1.api import base
+from dciclient.v1.shell_commands.http_errors import handle_http_error
 
 
 def purge(context, args):
@@ -39,31 +40,36 @@ def purge(context, args):
         msg = "Unknown resource have been specified: %s" % wrong_resources
         return msg
 
-    elif test_auth.status_code == 401:
+    if test_auth.status_code == 401:
+        # Let dciclient.shell.main format this response, while keeping the raw
+        # response available to callers of the shell command runner.
         return test_auth
 
-    else:
-        purged = {}
-        if args.force:
-            # If in force mode. First we retrieve the number of items to be
-            # purged and then we purge them. This allows to presents meaningful
-            # informations to the user that used this command.
+    handle_http_error(test_auth)
 
-            for res in l_resources:
-                item_purged = base.purge(context, res, **{"force": False}).json()[
-                    "_meta"
-                ]["count"]
-                if (
-                    item_purged
-                    and base.purge(context, res, **{"force": True}).status_code == 204
-                ):
-                    purged[res] = "%s item(s) purged" % item_purged
-            return purged
-        else:
-            # If not in force mode. The various endpoints are queried for the
-            # informations about the resources to be purged and displayed.
-            for res in l_resources:
-                resource_to_delete = base.purge(context, res, **{"force": args.force})
-                if resource_to_delete.json()["_meta"]["count"] > 0:
-                    purged[res] = resource_to_delete.json()
-            return purged
+    purged = {}
+    if args.force:
+        # If in force mode. First we retrieve the number of items to be
+        # purged and then we purge them. This allows to presents meaningful
+        # informations to the user that used this command.
+
+        for res in l_resources:
+            count_response = base.purge(context, res, **{"force": False})
+            handle_http_error(count_response)
+            item_purged = count_response.json()["_meta"]["count"]
+            if item_purged:
+                purge_response = base.purge(context, res, **{"force": True})
+                handle_http_error(purge_response)
+            else:
+                purge_response = None
+            if item_purged and purge_response.status_code == 204:
+                purged[res] = "%s item(s) purged" % item_purged
+        return purged
+
+    # If not in force mode, query the endpoints and display their purge counts.
+    for res in l_resources:
+        resource_to_delete = base.purge(context, res, **{"force": args.force})
+        handle_http_error(resource_to_delete)
+        if resource_to_delete.json()["_meta"]["count"] > 0:
+            purged[res] = resource_to_delete.json()
+    return purged
