@@ -60,6 +60,8 @@ def parse_arguments(args, environment={}):
 
     print_version_compatible_py27(args)
 
+    environment = dci_context.merge_dci_config(args, environment)
+
     dci_context.parse_auth_arguments(parser, environment)
 
     subparsers = parser.add_subparsers()

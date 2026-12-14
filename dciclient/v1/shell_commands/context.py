@@ -13,6 +13,12 @@
 # License for the specific language governing permissions and limitations
 # under the License.
 
+import os
+
+from argparse import ArgumentParser
+
+import yaml
+
 from dciclient.v1.api.context import (build_dci_context,
                                       build_signature_context,
                                       build_sso_context)
@@ -22,7 +28,62 @@ _default_dci_cs_url = "http://127.0.0.1:5000"
 _default_sso_url = "http://127.0.0.1:8180"
 
 
+def load_dci_config(config_path):
+    """Load a flat mapping of DCI_* values from a YAML file.
+
+    Values are the same as the environment variables accepted by
+    dcictl (DCI_LOGIN, DCI_PASSWORD, DCI_CLIENT_ID, DCI_API_SECRET,
+    DCI_CS_URL, SSO_*...). No vault decryption is performed.
+    """
+    if not config_path:
+        return {}
+    config_path = os.path.expanduser(config_path)
+    try:
+        with open(config_path) as stream:
+            config = yaml.safe_load(stream)
+    except (IOError, OSError, yaml.YAMLError) as error:
+        raise Exception(
+            "unable to load the DCI config file %s: %s" % (config_path, error)
+        )
+    if config is None:
+        return {}
+    if not isinstance(config, dict):
+        raise Exception(
+            "the DCI config file %s must contain a YAML mapping" % config_path
+        )
+    return {
+        key: str(value)
+        for key, value in config.items()
+        if isinstance(value, (str, int, float))
+    }
+
+
+def merge_dci_config(args, environment):
+    """Merge the values of the DCI_CONFIG yaml file under the environment.
+
+    The file is selected by the --dci-config option or the DCI_CONFIG
+    environment variable. Environment variables take precedence over
+    the file values, and command line options take precedence over
+    both.
+    """
+    config_parser = ArgumentParser(add_help=False)
+    config_parser.add_argument("--dci-config", default=None)
+    namespace, _ = config_parser.parse_known_args(args)
+    config = load_dci_config(namespace.dci_config or environment.get("DCI_CONFIG"))
+    merged = dict(config)
+    merged.update(environment)
+    return merged
+
+
 def parse_auth_arguments(parser, environment={}):
+    parser.add_argument(
+        "--dci-config",
+        default=environment.get("DCI_CONFIG", None),
+        help=(
+            "YAML file defining the DCI authentication values or "
+            "'DCI_CONFIG' environment variable."
+        ),
+    )
     parser.add_argument(
         "--dci-login",
         default=environment.get("DCI_LOGIN", None),
