@@ -2,7 +2,7 @@
 %global summary Python client for DCI control server for the remote CIs
 
 Name:           python-%{srcname}
-Version:        4.3.0
+Version:        4.4.0
 Release:        1.VERS%{?dist}
 Summary:        %{summary}
 
@@ -24,10 +24,12 @@ BuildRequires:  python3-requests
 BuildRequires:  python3-setuptools
 BuildRequires:  python3-rpm-macros
 BuildRequires:  python3-dciauth >= 2.1.7
+BuildRequires:  python3-pyyaml
 BuildRequires:  python3-devel
 Requires:       python3-prettytable
 Requires:       python3-requests
 Requires:       python3-dciauth >= 2.1.7
+Requires:       python3-pyyaml
 Requires:       python3-setuptools
 
 %description -n python3-%{srcname}
@@ -59,6 +61,14 @@ install -d %{buildroot}%{_bindir} %{buildroot}%{_datadir}/python-%{srcname}
 
 
 %changelog
+* Mon Dec 14 2026 Frederic Lepied <flepied@redhat.com> 4.4.0-1
+- Add dcictl support for the events stream, event permissions and
+  github webhook repositories APIs
+- Add support for loading the authentication values from a YAML file
+  (DCI_CONFIG environment variable or --dci-config option)
+- Add python3-pyyaml dependency
+- Refresh the README command list from dcictl --help
+
 * Thu Dec 10 2026 François Charlier <fcharlie@redhat.com> 4.3.0-1
 - cli: Print an error message on API errors
 - cli: Exit with a non-zero status on API errors
