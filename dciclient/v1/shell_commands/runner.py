@@ -25,6 +25,9 @@ from dciclient.v1.shell_commands import job
 from dciclient.v1.shell_commands import remoteci
 from dciclient.v1.shell_commands import pipeline
 from dciclient.v1.shell_commands import purge
+from dciclient.v1.shell_commands import event_permission
+from dciclient.v1.shell_commands import github_webhooks
+from dciclient.v1.shell_commands import events
 
 
 command_function = {
@@ -103,6 +106,17 @@ command_function = {
     "pipeline-update": pipeline.update,
     "pipeline-show-jobs": pipeline.get_jobs,
     "purge": purge.purge,
+    "event-permission-list": event_permission.list,
+    "event-permission-create": event_permission.create,
+    "event-permission-show": event_permission.show,
+    "event-permission-update": event_permission.update,
+    "event-permission-delete": event_permission.delete,
+    "github-repository-list": github_webhooks.list,
+    "github-repository-create": github_webhooks.create,
+    "github-repository-show": github_webhooks.show,
+    "github-repository-update": github_webhooks.update,
+    "github-repository-delete": github_webhooks.delete,
+    "events": events.stream,
 }
 
 
