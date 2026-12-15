@@ -77,36 +77,67 @@ Commands:
   component-file-upload        Attach a file to a component.
   component-list               List all components.
   component-show               Show a component.
-  component-status             Show an overview of the last jobs associated...
   component-update             Update a component.
+  download-pull-secret         Download pull secret associated with a topic.
+  event-permission-create      Create an event permission.
+  event-permission-delete      Delete an event permission.
+  event-permission-list        List all event permissions.
+  event-permission-show        Show an event permission.
+  event-permission-update      Update an event permission.
+  events                       Stream events from the control server (stop with Ctrl-C).
+  feeder-create                Create a feeder.
+  feeder-delete                Delete a feeder.
+  feeder-list                  List all feeders.
+  feeder-reset-api-secret      Reset api secret for a feeder.
+  feeder-show                  Show a feeder.
+  feeder-update                Update a feeder.
+  file-content                 Show content of a file.
   file-delete                  Delete a file.
   file-list                    List all files.
   file-show                    Show a file.
+  github-repository-create     Register a github repository.
+  github-repository-delete     Delete a github repository.
+  github-repository-list       List all github repositories.
+  github-repository-show       Show a github repository.
+  github-repository-update     Update a github repository.
+  job-add-key-value            Job add key/value.
   job-delete                   Delete a job.
+  job-delete-key-value         Job delete key/value.
+  job-download-file            Retrieve a job file.
   job-list                     List all jobs.
+  job-list-file                List files attached to a job.
   job-output                   Show the job output.
-  job-recheck                  Recheck a job.
   job-results                  List all job results.
+  job-search                   Search for jobs.
   job-show                     Show a job.
-  jobdefinition-annotate       Annotate a jobdefinition.
-  jobdefinition-attach-test    Attach a test to a jobdefinition.
-  jobdefinition-create         Create a jobdefinition.
-  jobdefinition-delete         Delete a jobdefinition.
-  jobdefinition-list           List all jobdefinitions.
-  jobdefinition-list-test      List tests attached to a jobdefinition.
-  jobdefinition-set-active     Annotate a jobdefinition.
-  jobdefinition-show           Show a jobdefinition.
-  jobdefinition-unattach-test  Unattach a test to a jobdefinition.
-  jobdefinition-update         Update a jobdefinition.
-  jobstate-list                List all jobstates.
+  job-update                   Update a job.
+  job-upload-file              Attach a file to a job.
+  jobstate-create              Create a jobstate.
   jobstate-show                Show a jobstate.
+  pipeline-create              Create a new pipeline.
+  pipeline-delete              Delete a pipeline.
+  pipeline-list                List all pipelines.
+  pipeline-show                Show a pipeline.
+  pipeline-show-jobs           Show jobs of a pipeline.
+  pipeline-update              Update a pipeline.
+  product-attach-team          Attach team to a product.
+  product-create               Create a product.
+  product-delete               Delete a product.
+  product-detach-team          Detach team from a product.
+  product-list                 List all products.
+  product-list-teams           List all teams attached to a product.
+  product-show                 Show a product.
+  product-update               Update a product.
   purge                        Purge soft-deleted resources.
+  remoteci-attach-user         Attach a user to a remoteci.
   remoteci-create              Create a remoteci.
   remoteci-delete              Delete a remoteci.
   remoteci-get-data            Retrieve data field from a remoteci.
   remoteci-list                List all remotecis.
+  remoteci-list-user           List users attached to a remoteci.
   remoteci-reset-api-secret    Reset a remoteci api secret.
   remoteci-show                Show a remoteci.
+  remoteci-unattach-user       Unattach a user from a remoteci.
   remoteci-update              Update a remoteci.
   team-create                  Create a team.
   team-delete                  Delete a team.
@@ -117,6 +148,7 @@ Commands:
   topic-delete                 Delete a topic.
   topic-list                   List all topics.
   topic-show                   Show a topic.
+  topic-update                 Update a topic.
   user-create                  Create a user.
   user-delete                  Delete a user.
   user-list                    List all users.

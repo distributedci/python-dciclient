@@ -60,6 +60,8 @@ def parse_arguments(args, environment={}):
 
     print_version_compatible_py27(args)
 
+    environment = dci_context.merge_dci_config(args, environment)
+
     dci_context.parse_auth_arguments(parser, environment)
 
     subparsers = parser.add_subparsers()
@@ -99,7 +101,7 @@ def parse_arguments(args, environment={}):
     p.set_defaults(command="user-update")
 
     p = subparsers.add_parser(
-        "user-delete", help="Update a user.", parents=[base_parser]
+        "user-delete", help="Delete a user.", parents=[base_parser]
     )
     p.add_argument("id")
     p.add_argument("--etag", required=True)
@@ -152,7 +154,7 @@ def parse_arguments(args, environment={}):
     p.set_defaults(command="team-update")
 
     p = subparsers.add_parser(
-        "team-delete", help="Update a team.", parents=[base_parser]
+        "team-delete", help="Delete a team.", parents=[base_parser]
     )
     p.add_argument("id")
     p.add_argument("--etag", required=True)
@@ -200,7 +202,7 @@ def parse_arguments(args, environment={}):
     p.set_defaults(command="product-update")
 
     p = subparsers.add_parser(
-        "product-delete", help="Update a product.", parents=[base_parser]
+        "product-delete", help="Delete a product.", parents=[base_parser]
     )
     p.add_argument("id")
     p.add_argument("--etag", required=True)
@@ -220,7 +222,7 @@ def parse_arguments(args, environment={}):
     p.set_defaults(command="product-attach-team")
 
     p = subparsers.add_parser(
-        "product-detach-team", help="Detach team to a product.", parents=[base_parser]
+        "product-detach-team", help="Detach team from a product.", parents=[base_parser]
     )
     p.add_argument("id")
     p.add_argument("--team-id")
@@ -271,7 +273,7 @@ def parse_arguments(args, environment={}):
     p.set_defaults(command="feeder-update")
 
     p = subparsers.add_parser(
-        "feeder-delete", help="Update a feeder.", parents=[base_parser]
+        "feeder-delete", help="Delete a feeder.", parents=[base_parser]
     )
     p.add_argument("id")
     p.add_argument("--etag", required=True)
@@ -285,7 +287,7 @@ def parse_arguments(args, environment={}):
 
     p = subparsers.add_parser(
         "feeder-reset-api-secret",
-        help="reset api secret for a feeder.",
+        help="Reset api secret for a feeder.",
         parents=[base_parser],
     )
     p.add_argument("id")
@@ -612,7 +614,7 @@ def parse_arguments(args, environment={}):
     p.set_defaults(command="job-add-key-value")
 
     p = subparsers.add_parser(
-        "job-delete-key-value", help="Job add key/value.", parents=[base_parser]
+        "job-delete-key-value", help="Job delete key/value.", parents=[base_parser]
     )
     p.add_argument("id")
     p.add_argument("key")
@@ -696,7 +698,7 @@ def parse_arguments(args, environment={}):
 
     p = subparsers.add_parser(
         "remoteci-unattach-user",
-        help="Unattach a user to a remoteci.",
+        help="Unattach a user from a remoteci.",
         parents=[base_parser],
     )
     p.add_argument("id")
@@ -796,6 +798,111 @@ def parse_arguments(args, environment={}):
     p.add_argument("--topic", required=True)
     p.add_argument("--destination", required=True)
     p.set_defaults(command="download-pull-secret")
+
+    # event permission commands
+    p = subparsers.add_parser(
+        "event-permission-list",
+        help="List all event permissions.",
+        parents=[base_parser],
+    )
+    p.add_argument("--sort", default="-created_at")
+    p.add_argument("--limit", default=50)
+    p.add_argument("--offset", default=0)
+    p.add_argument("--where", help="Optional filter criteria", required=False)
+    p.add_argument("--query", help="Query language dsl", required=False)
+    p.set_defaults(command="event-permission-list")
+
+    p = subparsers.add_parser(
+        "event-permission-create",
+        help="Create an event permission.",
+        parents=[base_parser],
+    )
+    p.add_argument("--remoteci-id", required=True)
+    p.add_argument(
+        "--event", required=True, help="Event pattern the permission grants"
+    )
+    _create_boolean_flags(p, "--active/--no-active", default=True, dest="state")
+    p.set_defaults(command="event-permission-create")
+
+    p = subparsers.add_parser(
+        "event-permission-show", help="Show an event permission.", parents=[base_parser]
+    )
+    p.add_argument("id")
+    p.set_defaults(command="event-permission-show")
+
+    p = subparsers.add_parser(
+        "event-permission-update",
+        help="Update an event permission.",
+        parents=[base_parser],
+    )
+    p.add_argument("id")
+    p.add_argument("--event", help="Event pattern the permission grants")
+    p.set_defaults(command="event-permission-update")
+
+    p = subparsers.add_parser(
+        "event-permission-delete",
+        help="Delete an event permission.",
+        parents=[base_parser],
+    )
+    p.add_argument("id")
+    p.set_defaults(command="event-permission-delete")
+
+    # github repository commands
+    p = subparsers.add_parser(
+        "github-repository-list",
+        help="List all github repositories.",
+        parents=[base_parser],
+    )
+    p.add_argument("--sort", default="-created_at")
+    p.add_argument("--limit", default=50)
+    p.add_argument("--offset", default=0)
+    p.add_argument("--where", help="Optional filter criteria", required=False)
+    p.add_argument("--query", help="Query language dsl", required=False)
+    p.set_defaults(command="github-repository-list")
+
+    p = subparsers.add_parser(
+        "github-repository-create",
+        help="Register a github repository.",
+        parents=[base_parser],
+    )
+    p.add_argument(
+        "--repository-id", required=True, type=int, help="GitHub repository id"
+    )
+    p.add_argument("--secret", required=True, help="GitHub webhook secret")
+    _create_boolean_flags(p, "--active/--no-active", default=True, dest="state")
+    p.set_defaults(command="github-repository-create")
+
+    p = subparsers.add_parser(
+        "github-repository-show", help="Show a github repository.", parents=[base_parser]
+    )
+    p.add_argument("id")
+    p.set_defaults(command="github-repository-show")
+
+    p = subparsers.add_parser(
+        "github-repository-update",
+        help="Update a github repository.",
+        parents=[base_parser],
+    )
+    p.add_argument("id")
+    p.add_argument("--secret", help="GitHub webhook secret")
+    _create_boolean_flags(p, "--active/--no-active", default=None, dest="state")
+    p.set_defaults(command="github-repository-update")
+
+    p = subparsers.add_parser(
+        "github-repository-delete",
+        help="Delete a github repository.",
+        parents=[base_parser],
+    )
+    p.add_argument("id")
+    p.set_defaults(command="github-repository-delete")
+
+    # events stream command
+    p = subparsers.add_parser(
+        "events",
+        help="Stream events from the control server (stop with Ctrl-C).",
+        parents=[base_parser],
+    )
+    p.set_defaults(command="events")
 
     args = parser.parse_args(args)
 
