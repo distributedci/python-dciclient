@@ -3,3 +3,4 @@ include requirements.txt
 include LICENSE
 include start_db.sh
 include python-dciclient.spec
+include dciclient/completion/dcictl

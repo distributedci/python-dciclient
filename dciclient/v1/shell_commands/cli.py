@@ -904,6 +904,13 @@ def parse_arguments(args, environment={}):
     )
     p.set_defaults(command="events")
 
+    try:
+        import argcomplete
+
+        argcomplete.autocomplete(parser)
+    except ImportError:
+        pass
+
     args = parser.parse_args(args)
 
     if "command" not in args:
