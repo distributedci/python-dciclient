@@ -14,13 +14,24 @@
 # License for the specific language governing permissions and limitations
 # under the License.
 
+import uuid
+
 
 def test_create(runner):
     repository = runner.invoke(
-        ["github-repository-create", "--repository-id", "1234", "--secret", "s3cr3t"]
+        [
+            "github-repository-create",
+            "--name",
+            "dci-control-server",
+            "--organization-name",
+            "distributedci",
+            "--secret",
+            "s3cr3t",
+        ]
     )["github_repository"]
 
-    assert repository["repository_id"] == 1234
+    assert repository["name"] == "dci-control-server"
+    assert repository["organization_name"] == "distributedci"
     assert repository["state"] == "active"
     assert "secret" not in repository
 
@@ -29,8 +40,10 @@ def test_create_inactive(runner):
     repository = runner.invoke(
         [
             "github-repository-create",
-            "--repository-id",
-            "1234",
+            "--name",
+            "dci-control-server",
+            "--organization-name",
+            "distributedci",
             "--secret",
             "s3cr3t",
             "--no-active",
@@ -42,38 +55,81 @@ def test_create_inactive(runner):
 
 def test_list(runner):
     runner.invoke(
-        ["github-repository-create", "--repository-id", "1234", "--secret", "s3cr3t"]
+        [
+            "github-repository-create",
+            "--name",
+            "dci-control-server",
+            "--organization-name",
+            "distributedci",
+            "--secret",
+            "s3cr3t",
+        ]
     )
     runner.invoke(
-        ["github-repository-create", "--repository-id", "5678", "--secret", "s3cr3t"]
+        [
+            "github-repository-create",
+            "--name",
+            "python-dciclient",
+            "--organization-name",
+            "distributedci",
+            "--secret",
+            "s3cr3t",
+        ]
     )
 
     repositories = runner.invoke(["github-repository-list"])["github_repositories"]
 
     assert len(repositories) == 2
-    assert sorted(r["repository_id"] for r in repositories) == [1234, 5678]
+    assert sorted(r["name"] for r in repositories) == [
+        "dci-control-server",
+        "python-dciclient",
+    ]
     assert all("secret" not in r for r in repositories)
 
 
 def test_show(runner):
     repository = runner.invoke(
-        ["github-repository-create", "--repository-id", "1234", "--secret", "s3cr3t"]
+        [
+            "github-repository-create",
+            "--name",
+            "dci-control-server",
+            "--organization-name",
+            "distributedci",
+            "--secret",
+            "s3cr3t",
+        ]
     )["github_repository"]
 
     result = runner.invoke(["github-repository-show", repository["id"]])
 
     assert result["github_repository"]["id"] == repository["id"]
-    assert result["github_repository"]["repository_id"] == 1234
+    assert result["github_repository"]["name"] == "dci-control-server"
     assert "secret" not in result["github_repository"]
 
 
 def test_update(runner):
     repository = runner.invoke(
-        ["github-repository-create", "--repository-id", "1234", "--secret", "s3cr3t"]
+        [
+            "github-repository-create",
+            "--name",
+            "dci-control-server",
+            "--organization-name",
+            "distributedci",
+            "--secret",
+            "s3cr3t",
+        ]
     )["github_repository"]
 
     result = runner.invoke(
-        ["github-repository-update", repository["id"], "--secret", "n3w", "--no-active"]
+        [
+            "github-repository-update",
+            repository["id"],
+            "--etag",
+            repository["etag"],
+            "--secret",
+            "n3w",
+            "--no-active",
+        ]
     )
 
     assert result["github_repository"]["id"] == repository["id"]
@@ -81,13 +137,134 @@ def test_update(runner):
     assert "secret" not in result["github_repository"]
 
 
-def test_delete(runner):
+def test_nrt_update_with_stale_etag_fails(runner):
     repository = runner.invoke(
-        ["github-repository-create", "--repository-id", "1234", "--secret", "s3cr3t"]
+        [
+            "github-repository-create",
+            "--name",
+            "dci-control-server",
+            "--organization-name",
+            "distributedci",
+            "--secret",
+            "s3cr3t",
+        ]
     )["github_repository"]
 
-    result = runner.invoke_raw(["github-repository-delete", repository["id"]])
+    result = runner.invoke_raw(
+        [
+            "github-repository-update",
+            repository["id"],
+            "--etag",
+            uuid.uuid4().hex,
+            "--secret",
+            "n3w",
+        ]
+    )
+
+    assert result.status_code == 409
+
+
+def test_delete(runner):
+    repository = runner.invoke(
+        [
+            "github-repository-create",
+            "--name",
+            "dci-control-server",
+            "--organization-name",
+            "distributedci",
+            "--secret",
+            "s3cr3t",
+        ]
+    )["github_repository"]
+
+    result = runner.invoke_raw(
+        ["github-repository-delete", repository["id"], "--etag", repository["etag"]]
+    )
     assert result.status_code == 204
 
     result = runner.invoke_raw(["github-repository-show", repository["id"]])
+    assert result.status_code == 404
+
+
+def test_create_organization(runner):
+    organization = runner.invoke(
+        [
+            "github-organization-create",
+            "--name",
+            "distributedci",
+            "--secret",
+            "s3cr3t",
+        ]
+    )["github_organization"]
+
+    assert organization["name"] == "distributedci"
+    assert organization["state"] == "active"
+    assert "secret" not in organization
+
+
+def test_list_organizations(runner):
+    runner.invoke(
+        ["github-organization-create", "--name", "distributedci", "--secret", "s3cr3t"]
+    )
+    runner.invoke(
+        ["github-organization-create", "--name", "redhat-cip", "--secret", "s3cr3t"]
+    )
+
+    organizations = runner.invoke(["github-organization-list"])["github_organizations"]
+
+    assert len(organizations) == 2
+    assert sorted(o["name"] for o in organizations) == ["distributedci", "redhat-cip"]
+    assert all("secret" not in o for o in organizations)
+
+
+def test_show_organization(runner):
+    organization = runner.invoke(
+        ["github-organization-create", "--name", "distributedci", "--secret", "s3cr3t"]
+    )["github_organization"]
+
+    result = runner.invoke(["github-organization-show", organization["id"]])
+
+    assert result["github_organization"]["id"] == organization["id"]
+    assert result["github_organization"]["name"] == "distributedci"
+    assert "secret" not in result["github_organization"]
+
+
+def test_update_organization(runner):
+    organization = runner.invoke(
+        ["github-organization-create", "--name", "distributedci", "--secret", "s3cr3t"]
+    )["github_organization"]
+
+    result = runner.invoke(
+        [
+            "github-organization-update",
+            organization["id"],
+            "--etag",
+            organization["etag"],
+            "--secret",
+            "n3w",
+            "--no-active",
+        ]
+    )
+
+    assert result["github_organization"]["id"] == organization["id"]
+    assert result["github_organization"]["state"] == "inactive"
+    assert "secret" not in result["github_organization"]
+
+
+def test_delete_organization(runner):
+    organization = runner.invoke(
+        ["github-organization-create", "--name", "distributedci", "--secret", "s3cr3t"]
+    )["github_organization"]
+
+    result = runner.invoke_raw(
+        [
+            "github-organization-delete",
+            organization["id"],
+            "--etag",
+            organization["etag"],
+        ]
+    )
+    assert result.status_code == 204
+
+    result = runner.invoke_raw(["github-organization-show", organization["id"]])
     assert result.status_code == 404

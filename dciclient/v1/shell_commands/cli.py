@@ -865,9 +865,8 @@ def parse_arguments(args, environment={}):
         help="Register a github repository.",
         parents=[base_parser],
     )
-    p.add_argument(
-        "--repository-id", required=True, type=int, help="GitHub repository id"
-    )
+    p.add_argument("--name", required=True, help="GitHub repository name")
+    p.add_argument("--organization-name", required=True, help="GitHub organization name")
     p.add_argument("--secret", required=True, help="GitHub webhook secret")
     _create_boolean_flags(p, "--active/--no-active", default=True, dest="state")
     p.set_defaults(command="github-repository-create")
@@ -884,6 +883,7 @@ def parse_arguments(args, environment={}):
         parents=[base_parser],
     )
     p.add_argument("id")
+    p.add_argument("--etag", required=True)
     p.add_argument("--secret", help="GitHub webhook secret")
     _create_boolean_flags(p, "--active/--no-active", default=None, dest="state")
     p.set_defaults(command="github-repository-update")
@@ -894,7 +894,59 @@ def parse_arguments(args, environment={}):
         parents=[base_parser],
     )
     p.add_argument("id")
+    p.add_argument("--etag", required=True)
     p.set_defaults(command="github-repository-delete")
+
+    # github organization commands
+    p = subparsers.add_parser(
+        "github-organization-list",
+        help="List all github organizations.",
+        parents=[base_parser],
+    )
+    p.add_argument("--sort", default="-created_at")
+    p.add_argument("--limit", default=50)
+    p.add_argument("--offset", default=0)
+    p.add_argument("--where", help="Optional filter criteria", required=False)
+    p.add_argument("--query", help="Query language dsl", required=False)
+    p.set_defaults(command="github-organization-list")
+
+    p = subparsers.add_parser(
+        "github-organization-create",
+        help="Register a github organization.",
+        parents=[base_parser],
+    )
+    p.add_argument("--name", required=True, help="GitHub organization name")
+    p.add_argument("--secret", required=True, help="GitHub webhook secret")
+    _create_boolean_flags(p, "--active/--no-active", default=True, dest="state")
+    p.set_defaults(command="github-organization-create")
+
+    p = subparsers.add_parser(
+        "github-organization-show",
+        help="Show a github organization.",
+        parents=[base_parser],
+    )
+    p.add_argument("id")
+    p.set_defaults(command="github-organization-show")
+
+    p = subparsers.add_parser(
+        "github-organization-update",
+        help="Update a github organization.",
+        parents=[base_parser],
+    )
+    p.add_argument("id")
+    p.add_argument("--etag", required=True)
+    p.add_argument("--secret", help="GitHub webhook secret")
+    _create_boolean_flags(p, "--active/--no-active", default=None, dest="state")
+    p.set_defaults(command="github-organization-update")
+
+    p = subparsers.add_parser(
+        "github-organization-delete",
+        help="Delete a github organization.",
+        parents=[base_parser],
+    )
+    p.add_argument("id")
+    p.add_argument("--etag", required=True)
+    p.set_defaults(command="github-organization-delete")
 
     # events stream command
     p = subparsers.add_parser(
