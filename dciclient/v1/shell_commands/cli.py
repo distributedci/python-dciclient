@@ -15,6 +15,7 @@
 # under the License.
 
 import argparse
+import os
 import sys
 from argparse import ArgumentParser
 from datetime import datetime
@@ -60,7 +61,11 @@ def parse_arguments(args, environment={}):
 
     print_version_compatible_py27(args)
 
-    environment = dci_context.merge_dci_config(args, environment)
+    # Skip loading the DCI config file while completing: completion
+    # must not fail when DCI_CONFIG points to a missing file and the
+    # file is not needed to build the completion candidates.
+    if not os.environ.get("_ARGCOMPLETE"):
+        environment = dci_context.merge_dci_config(args, environment)
 
     dci_context.parse_auth_arguments(parser, environment)
 

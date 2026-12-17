@@ -2,7 +2,7 @@
 %global summary Python client for DCI control server for the remote CIs
 
 Name:           python-%{srcname}
-Version:        4.4.0
+Version:        4.5.0
 Release:        1.VERS%{?dist}
 Summary:        %{summary}
 
@@ -65,7 +65,7 @@ install -D -m 0644 dciclient/completion/dcictl \
 
 
 %changelog
-* Thu Dec 17 2026 Frederic Lepied <flepied@redhat.com> 4.4.0-1
+* Thu Dec 17 2026 Frederic Lepied <flepied@redhat.com> 4.5.0-1
 - Add bash completion for dcictl based on argcomplete
 * Mon Dec 14 2026 Frederic Lepied <flepied@redhat.com> 4.4.0-1
 - Add dcictl support for the events stream, event permissions and
