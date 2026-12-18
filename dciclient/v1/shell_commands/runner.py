@@ -116,6 +116,11 @@ command_function = {
     "github-repository-show": github_webhooks.show,
     "github-repository-update": github_webhooks.update,
     "github-repository-delete": github_webhooks.delete,
+    "github-organization-list": github_webhooks.list_organizations,
+    "github-organization-create": github_webhooks.create_organization,
+    "github-organization-show": github_webhooks.show_organization,
+    "github-organization-update": github_webhooks.update_organization,
+    "github-organization-delete": github_webhooks.delete_organization,
     "events": events.stream,
 }
 

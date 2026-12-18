@@ -95,6 +95,11 @@ Commands:
   file-delete                  Delete a file.
   file-list                    List all files.
   file-show                    Show a file.
+  github-organization-create     Register a github organization.
+  github-organization-delete     Delete a github organization.
+  github-organization-list       List all github organizations.
+  github-organization-show       Show a github organization.
+  github-organization-update     Update a github organization.
   github-repository-create     Register a github repository.
   github-repository-delete     Delete a github repository.
   github-repository-list       List all github repositories.

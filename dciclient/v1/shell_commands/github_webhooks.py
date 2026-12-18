@@ -25,7 +25,11 @@ def list(context, args):
 
 def create(context, args):
     return github_webhooks.create(
-        context, args.repository_id, args.secret, state=active_string(args.state)
+        context,
+        args.name,
+        args.organization_name,
+        args.secret,
+        state=active_string(args.state),
     )
 
 
@@ -35,9 +39,34 @@ def show(context, args):
 
 def update(context, args):
     return github_webhooks.update(
-        context, args.id, secret=args.secret, state=active_string(args.state)
+        context, args.id, args.etag, secret=args.secret, state=active_string(args.state)
     )
 
 
 def delete(context, args):
-    return github_webhooks.delete(context, args.id)
+    return github_webhooks.delete(context, args.id, args.etag)
+
+
+def list_organizations(context, args):
+    params = get_search_params(args)
+    return github_webhooks.list_organizations(context, **params)
+
+
+def create_organization(context, args):
+    return github_webhooks.create_organization(
+        context, args.name, args.secret, state=active_string(args.state)
+    )
+
+
+def show_organization(context, args):
+    return github_webhooks.get_organization(context, args.id)
+
+
+def update_organization(context, args):
+    return github_webhooks.update_organization(
+        context, args.id, args.etag, secret=args.secret, state=active_string(args.state)
+    )
+
+
+def delete_organization(context, args):
+    return github_webhooks.delete_organization(context, args.id, args.etag)

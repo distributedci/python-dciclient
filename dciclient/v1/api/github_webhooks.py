@@ -16,30 +16,58 @@
 
 from dciclient.v1.api import base
 
-RESOURCE = "github/webhooks/repositories"
+REPOSITORY_RESOURCE = "github/webhooks/repositories"
+ORGANIZATION_RESOURCE = "github/webhooks/organizations"
 
 
-def create(context, repository_id, secret, state=None):
+def create(context, name, organization_name, secret, state=None):
     return base.create(
-        context, RESOURCE, repository_id=repository_id, secret=secret, state=state
+        context,
+        REPOSITORY_RESOURCE,
+        name=name,
+        organization_name=organization_name,
+        secret=secret,
+        state=state,
     )
 
 
 def list(context, **kwargs):
-    return base.list(context, RESOURCE, **kwargs)
+    return base.list(context, REPOSITORY_RESOURCE, **kwargs)
 
 
 def get(context, id, **kwargs):
-    return base.get(context, RESOURCE, id=id, **kwargs)
+    return base.get(context, REPOSITORY_RESOURCE, id=id, **kwargs)
 
 
-def update(context, id, secret=None, state=None):
-    # github repositories do not use ETag nor If-Match
+def update(context, id, etag, secret=None, state=None):
     return base.update(
-        context, RESOURCE, id=id, etag=None, secret=secret, state=state
+        context, REPOSITORY_RESOURCE, id=id, etag=etag, secret=secret, state=state
     )
 
 
-def delete(context, id):
-    # github repositories do not use ETag nor If-Match
-    return base.delete(context, RESOURCE, id=id)
+def delete(context, id, etag):
+    return base.delete(context, REPOSITORY_RESOURCE, id=id, etag=etag)
+
+
+def create_organization(context, name, secret, state=None):
+    return base.create(
+        context, ORGANIZATION_RESOURCE, name=name, secret=secret, state=state
+    )
+
+
+def list_organizations(context, **kwargs):
+    return base.list(context, ORGANIZATION_RESOURCE, **kwargs)
+
+
+def get_organization(context, id, **kwargs):
+    return base.get(context, ORGANIZATION_RESOURCE, id=id, **kwargs)
+
+
+def update_organization(context, id, etag, secret=None, state=None):
+    return base.update(
+        context, ORGANIZATION_RESOURCE, id=id, etag=etag, secret=secret, state=state
+    )
+
+
+def delete_organization(context, id, etag):
+    return base.delete(context, ORGANIZATION_RESOURCE, id=id, etag=etag)
