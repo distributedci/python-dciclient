@@ -62,6 +62,15 @@ Where `client_type` can currently be `remoteci` or `feeder`
 
 For RemoteCIs or Feeders please use the API Secret to authenticate.
 
+## Bash completion
+
+The `dcictl` command ships a bash completion script based on
+[argcomplete](https://pypi.org/project/argcomplete/). Completion
+requires bash 4.4 or later: the registration uses
+`complete -o nosort`, which bash < 4.4 does not support. Older
+enterprise distributions such as EL7 ship bash 4.2, which is not
+supported, and completion will not register there.
+
 ## List of available commands
 
 Run `dcictl --help` command to see the list of the available commands

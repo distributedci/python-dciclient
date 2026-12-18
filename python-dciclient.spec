@@ -2,7 +2,7 @@
 %global summary Python client for DCI control server for the remote CIs
 
 Name:           python-%{srcname}
-Version:        4.4.0
+Version:        4.5.0
 Release:        1.VERS%{?dist}
 Summary:        %{summary}
 
@@ -31,6 +31,7 @@ Requires:       python3-requests
 Requires:       python3-dciauth >= 2.1.7
 Requires:       python3-pyyaml
 Requires:       python3-setuptools
+Requires:       python3-argcomplete
 
 %description -n python3-%{srcname}
 %{summary}
@@ -45,6 +46,8 @@ Requires:       python3-setuptools
 install -d %{buildroot}%{_bindir} %{buildroot}%{_datadir}/python-%{srcname}
 
 %py3_install
+install -D -m 0644 dciclient/completion/dcictl \
+    %{buildroot}%{_datadir}/bash-completion/completions/dcictl
 
 %files -n python3-%{srcname}
 %doc README.md
@@ -58,9 +61,12 @@ install -d %{buildroot}%{_bindir} %{buildroot}%{_datadir}/python-%{srcname}
 %{_bindir}/dci-create-job
 %{_bindir}/dci-find-latest-component
 %{_bindir}/dci-diff-jobs
+%{_datadir}/bash-completion/completions/dcictl
 
 
 %changelog
+* Thu Dec 17 2026 Frederic Lepied <flepied@redhat.com> 4.5.0-1
+- Add bash completion for dcictl based on argcomplete
 * Mon Dec 14 2026 Frederic Lepied <flepied@redhat.com> 4.4.0-1
 - Add dcictl support for the events stream, event permissions and
   github webhook repositories APIs
