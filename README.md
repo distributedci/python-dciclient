@@ -170,6 +170,50 @@ Commands:
   user-update                  Update a user.
 ```
 
+## Using names instead of ids
+
+Most of the `dcictl` commands accept either the id (a UUID) or the
+unique name of a resource wherever an id is expected, both for the
+positional `id` argument and for the `--*-id` options (`--team-id`,
+`--topic-id`, `--product-id`, `--next-topic-id`, `--remoteci-id`,
+`--user-id`). The resolution works as follows:
+
+- a value shaped like a UUID is sent to the server as is, exactly as
+  before;
+- any other value is looked up by name (case insensitive) through the
+  API of the control server and replaced by the id of the matching
+  resource;
+- if no resource carries that name, `dcictl` exits with a non-zero
+  status and prints an error on stderr, suggesting close names when
+  some are found (`Did you mean: ...?`);
+- if several resources share the name, `dcictl` exits with a non-zero
+  status and lists the matching resources as `name (id)`.
+
+Examples:
+
+```ShellSession
+$ dcictl team-show myteam
+$ dcictl user-show admin
+$ dcictl topic-create --name osp --product-id myproduct
+$ dcictl remoteci-attach-user myremoteci --user-id admin
+```
+
+Exceptions, by design:
+
+- jobs, jobstates and event permissions have no name: their commands
+  (`job-*`, `jobstate-*`, `event-permission-*`) keep their id-only
+  positional argument. The `--remoteci-id` option of
+  `event-permission-create` does resolve names.
+- files cannot be listed globally: `file-show`, `file-content` and
+  `file-delete` keep their id-only behavior. The `--file-id` option of
+  `component-file-show`, `component-file-download`,
+  `component-file-delete` and `job-download-file` resolves names, the
+  id or name given for the parent resource scoping the lookup.
+
+The `download-pull-secret` command already takes a topic name through
+its `--topic` option. The name lookup relies on the `where` filter of
+the API, so names containing a comma cannot be resolved.
+
 ## dci-vault
 
 If you want to store secrets in your YAML configuration files

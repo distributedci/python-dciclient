@@ -89,7 +89,7 @@ def parse_arguments(args, environment={}):
     p.add_argument("--email", required=True)
     p.add_argument("--fullname")
     _create_boolean_flags(p, "--active/--no-active", default=True, dest="state")
-    p.add_argument("--team-id")
+    p.add_argument("--team-id", help="Team id or name")
     p.set_defaults(command="user-create")
 
     p = subparsers.add_parser(
@@ -101,7 +101,7 @@ def parse_arguments(args, environment={}):
     p.add_argument("--fullname", default="")
     p.add_argument("--email")
     p.add_argument("--password")
-    p.add_argument("--team-id")
+    p.add_argument("--team-id", help="Team id or name")
     _create_boolean_flags(p, "--active/--no-active", default=None, dest="state")
     p.set_defaults(command="user-update")
 
@@ -223,14 +223,14 @@ def parse_arguments(args, environment={}):
         "product-attach-team", help="Attach team to a product.", parents=[base_parser]
     )
     p.add_argument("id")
-    p.add_argument("--team-id")
+    p.add_argument("--team-id", help="Team id or name")
     p.set_defaults(command="product-attach-team")
 
     p = subparsers.add_parser(
         "product-detach-team", help="Detach team from a product.", parents=[base_parser]
     )
     p.add_argument("id")
-    p.add_argument("--team-id")
+    p.add_argument("--team-id", help="Team id or name")
     p.set_defaults(command="product-detach-team")
 
     p = subparsers.add_parser(
@@ -263,7 +263,7 @@ def parse_arguments(args, environment={}):
     p.add_argument("--name", required=True)
     p.add_argument("--data")
     _create_boolean_flags(p, "--active/--no-active", default=True, dest="state")
-    p.add_argument("--team-id")
+    p.add_argument("--team-id", help="Team id or name")
     p.set_defaults(command="feeder-create")
 
     p = subparsers.add_parser(
@@ -273,7 +273,7 @@ def parse_arguments(args, environment={}):
     p.add_argument("--etag", required=True)
     p.add_argument("--name")
     p.add_argument("--data")
-    p.add_argument("--team-id")
+    p.add_argument("--team-id", help="Team id or name")
     _create_boolean_flags(p, "--active/--no-active", default=None, dest="state")
     p.set_defaults(command="feeder-update")
 
@@ -319,7 +319,7 @@ def parse_arguments(args, environment={}):
         "topic-create", help="Create a topic.", parents=[base_parser]
     )
     p.add_argument("--name", required=True)
-    p.add_argument("--product-id")
+    p.add_argument("--product-id", help="Product id or name")
     p.add_argument(
         "--component_types", default=None, help="Component types separated by commas."
     )
@@ -339,12 +339,12 @@ def parse_arguments(args, environment={}):
     p.add_argument(
         "--component_types", default=None, help="Component types separated by commas."
     )
-    p.add_argument("--next-topic-id")
+    p.add_argument("--next-topic-id", help="Next topic id or name")
     _create_boolean_flags(p, "--active/--no-active", default=False, dest="state")
     _create_boolean_flags(
         p, "--export-control/--no-export-control", default=None, dest="export_control"
     )
-    p.add_argument("--product-id")
+    p.add_argument("--product-id", help="Product id or name")
     p.add_argument("--data")
     p.set_defaults(command="topic-update")
 
@@ -378,7 +378,7 @@ def parse_arguments(args, environment={}):
     p = subparsers.add_parser(
         "component-list", help="List all components.", parents=[base_parser]
     )
-    p.add_argument("--topic-id", required=True, dest="id")
+    p.add_argument("--topic-id", required=True, dest="id", help="Topic id or name")
     p.add_argument("--sort", default="-created_at")
     p.add_argument("--limit", default=50)
     p.add_argument("--offset", default=0)
@@ -396,8 +396,8 @@ def parse_arguments(args, environment={}):
     )
     p.add_argument("display_name", metavar="name")
     p.add_argument("--type", required=True, help="Type of component")
-    p.add_argument("--topic-id", required=True, help="Topic ID")
-    p.add_argument("--team-id")
+    p.add_argument("--topic-id", required=True, help="Topic ID or name")
+    p.add_argument("--team-id", help="Team id or name")
     _create_array_argument(p, "--tags", help="Comma separated list of tags")
     p.add_argument("--url", help="URL to look for the component")
     _create_boolean_flags(p, "--active/--no-active", default=True, dest="state")
@@ -449,7 +449,7 @@ def parse_arguments(args, environment={}):
         "component-file-show", help="Show a component file.", parents=[base_parser]
     )
     p.add_argument("id")
-    p.add_argument("--file-id", required=True)
+    p.add_argument("--file-id", required=True, help="File id or name")
     p.set_defaults(command="component-file-show")
 
     p = subparsers.add_parser(
@@ -458,7 +458,7 @@ def parse_arguments(args, environment={}):
         parents=[base_parser],
     )
     p.add_argument("id")
-    p.add_argument("--file-id", required=True)
+    p.add_argument("--file-id", required=True, help="File id or name")
     p.add_argument("--target", required=True)
     p.set_defaults(command="component-file-download")
 
@@ -484,7 +484,7 @@ def parse_arguments(args, environment={}):
         "component-file-delete", help="Delete a component file.", parents=[base_parser]
     )
     p.add_argument("id")
-    p.add_argument("--file-id", required=True)
+    p.add_argument("--file-id", required=True, help="File id or name")
     p.add_argument("--etag", required=True)
     p.set_defaults(command="component-file-delete")
 
@@ -595,7 +595,7 @@ def parse_arguments(args, environment={}):
         "job-download-file", help="Retrieve a job file.", parents=[base_parser]
     )
     p.add_argument("id", help="The job id.")
-    p.add_argument("--file-id", required=True)
+    p.add_argument("--file-id", required=True, help="File id or name")
     p.add_argument("--target", required=True, help="Destination file path.")
     p.set_defaults(command="job-download-file")
 
@@ -645,7 +645,7 @@ def parse_arguments(args, environment={}):
         "remoteci-create", help="Create a remoteci.", parents=[base_parser]
     )
     p.add_argument("--name", required=True)
-    p.add_argument("--team-id", required=False)
+    p.add_argument("--team-id", required=False, help="Team id or name")
     p.add_argument("--data", default="{}")
     _create_boolean_flags(p, "--active/--no-active", default=None, dest="state")
     p.set_defaults(command="remoteci-create")
@@ -656,7 +656,7 @@ def parse_arguments(args, environment={}):
     p.add_argument("id")
     p.add_argument("--etag", required=True)
     p.add_argument("--name")
-    p.add_argument("--team-id")
+    p.add_argument("--team-id", help="Team id or name")
     p.add_argument("--data", default=None)
     _create_boolean_flags(p, "--active/--no-active", default=None, dest="state")
     p.set_defaults(command="remoteci-update")
@@ -698,7 +698,7 @@ def parse_arguments(args, environment={}):
         parents=[base_parser],
     )
     p.add_argument("id")
-    p.add_argument("--user-id", required=True)
+    p.add_argument("--user-id", required=True, help="User id or name")
     p.set_defaults(command="remoteci-attach-user")
 
     p = subparsers.add_parser(
@@ -707,7 +707,7 @@ def parse_arguments(args, environment={}):
         parents=[base_parser],
     )
     p.add_argument("id")
-    p.add_argument("--user-id", required=True)
+    p.add_argument("--user-id", required=True, help="User id or name")
     p.set_defaults(command="remoteci-unattach-user")
 
     p = subparsers.add_parser(
@@ -742,7 +742,7 @@ def parse_arguments(args, environment={}):
         parents=[base_parser],
     )
     p.add_argument("--name", required=True)
-    p.add_argument("--team-id", required=True)
+    p.add_argument("--team-id", required=True, help="Team id or name")
     p.set_defaults(command="pipeline-create")
 
     p = subparsers.add_parser(
@@ -822,7 +822,7 @@ def parse_arguments(args, environment={}):
         help="Create an event permission.",
         parents=[base_parser],
     )
-    p.add_argument("--remoteci-id", required=True)
+    p.add_argument("--remoteci-id", required=True, help="Remote CI id or name")
     p.add_argument(
         "--event", required=True, help="Event pattern the permission grants"
     )
