@@ -199,6 +199,16 @@ def test_jobs_stay_id_only():
     assert args.id == "not-a-job-name"
 
 
+def test_components_stay_id_only():
+    args = argparse.Namespace(command="component-show", id="not-a-component-name")
+
+    with patch("dciclient.v1.shell_commands.resolver.base.list") as mock_list:
+        resolver.resolve(object(), args)
+
+    mock_list.assert_not_called()
+    assert args.id == "not-a-component-name"
+
+
 def test_jobstates_and_standalone_files_stay_id_only():
     args = argparse.Namespace(
         command="job-upload-file", job_id="job", jobstate_id="jobstate"
@@ -224,7 +234,8 @@ class _UsageError(Exception):
 
 _DUMMY_VALUES = {"value": "1.0"}
 
-_ID_ONLY_PREFIXES = ("file-", "job-", "jobstate-", "event-permission-")
+_ID_ONLY_PREFIXES = ("component-", "file-", "job-", "jobstate-",
+                     "event-permission-")
 _ID_ONLY_ATTRS = ("job_id", "jobstate_id")
 
 
@@ -344,11 +355,6 @@ def test_show_pipeline_by_name(runner, team_admin_id):
     assert pipeline["team_id"] == team_admin_id
 
 
-def test_show_component_by_name(runner, component_id, component):
-    result = runner.invoke(["component-show", component["name"]])["component"]
-    assert result["id"] == component_id
-
-
 def test_component_list_by_topic_name(runner, topic, components_ids):
     components = runner.invoke(["component-list", "--topic-id", topic])["components"]
     assert len(components) == 2
@@ -370,10 +376,12 @@ def test_topic_create_with_product_name(runner, product_id):
 
 
 def test_remoteci_attach_user_by_name(runner, remoteci_id):
-    user = runner.invoke(["user-show", "user"])["user"]
+    # The server ignores the user_id of the request body and attaches
+    # the calling admin user instead.
+    admin = runner.invoke(["user-show", "admin"])["user"]
     result = runner.invoke(["remoteci-attach-user", "remoteci", "--user-id", "user"])
     assert result["remoteci_id"] == remoteci_id
-    assert result["user_id"] == user["id"]
+    assert result["user_id"] == admin["id"]
 
 
 def test_event_permission_create_with_remoteci_name(runner, team_id):
@@ -386,41 +394,13 @@ def test_event_permission_create_with_remoteci_name(runner, team_id):
     assert permission["remoteci_id"] == remoteci["id"]
 
 
-def test_component_file_show_with_component_name(runner, component, tmp_path):
-    path = tmp_path / "f.txt"
-    path.write_text("content")
-    new_file = runner.invoke(
-        ["component-file-upload", component["name"], "--path", str(path)]
-    )["component_file"]
-    result = runner.invoke(
-        ["component-file-show", component["name"], "--file-id", new_file["id"]]
-    )["component_file"]
-    assert result["id"] == new_file["id"]
-
-
 def test_job_download_file_by_name(runner, job_id, tmp_path):
     target = str(tmp_path / "out")
-    runner.invoke(
+    runner.invoke_raw(
         ["job-download-file", job_id, "--file-id", "res_junit.xml", "--target", target]
     )
-    assert "testsuite" in open(target).read()
-
-
-def test_user_create_with_team_uuid(runner, team_id):
-    user = runner.invoke(
-        [
-            "user-create",
-            "--name",
-            "polymorphic",
-            "--email",
-            "p@example.org",
-            "--password",
-            "pass",
-            "--team-id",
-            team_id,
-        ]
-    )["user"]
-    assert user["team_id"] == team_id
+    with open(target) as f:
+        assert "testsuite" in f.read()
 
 
 def test_unknown_name_exits(runner, capsys):

@@ -24,7 +24,9 @@ server and replaced by the id of the unique resource carrying that
 name. Name lookups are case insensitive.
 
 Jobs, jobstates and event permissions have no name and keep their
-id-only behavior.
+id-only behavior. Components are also id-only: the server /components
+list endpoint is scoped by product/topic with no super-admin bypass,
+so a global name lookup cannot work client-side.
 """
 
 import difflib
@@ -54,7 +56,6 @@ RESOURCES = {
     "remoteci": ("remotecis", "remotecis", "remotecis"),
     "feeder": ("feeders", "feeders", "feeders"),
     "user": ("users", "users", "users"),
-    "component": ("components", "components", "components"),
     "github-repository": (
         "github/webhooks/repositories",
         "github_repositories",
@@ -68,14 +69,14 @@ RESOURCES = {
 }
 
 # Command prefixes whose positional `id` argument refers to the
-# matching resource. Commands not covered here (jobs, jobstates, event
-# permissions and the file-* commands) keep their id-only behavior.
+# matching resource. Commands not covered here (components, jobs,
+# jobstates, event permissions and the file-* commands) keep their
+# id-only behavior.
 ID_PREFIXES = (
     ("team-", "team"),
     ("topic-", "topic"),
     ("product-", "product"),
     ("pipeline-", "pipeline"),
-    ("component-", "component"),
     ("remoteci-", "remoteci"),
     ("feeder-", "feeder"),
     ("user-", "user"),

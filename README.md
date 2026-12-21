@@ -204,11 +204,17 @@ Exceptions, by design:
   (`job-*`, `jobstate-*`, `event-permission-*`) keep their id-only
   positional argument. The `--remoteci-id` option of
   `event-permission-create` does resolve names.
+- components are id-only as well: the `/components` list endpoint of
+  the control server is scoped by product/topic with no super-admin
+  bypass, so a global name lookup cannot work client-side. All
+  `component-*` commands keep their id-only positional argument; the
+  `--topic-id` option of `component-list` and `component-create` does
+  resolve topic names.
 - files cannot be listed globally: `file-show`, `file-content` and
   `file-delete` keep their id-only behavior. The `--file-id` option of
   `component-file-show`, `component-file-download`,
-  `component-file-delete` and `job-download-file` resolves names, the
-  id or name given for the parent resource scoping the lookup.
+  `component-file-delete` and `job-download-file` resolves names, given
+  the id of the parent resource scoping the lookup.
 
 The `download-pull-secret` command already takes a topic name through
 its `--topic` option. The name lookup relies on the `where` filter of
