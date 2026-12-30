@@ -207,6 +207,81 @@ def test_file_support(runner, tmpdir, product_id):
     assert result.status_code == 404
 
 
+def test_file_support_by_name(runner, tmpdir, product_id, session):
+    # The component is addressed by its UUID (components are id-only),
+    # while --file-id accepts the file name, resolved against
+    # GET /components/<id>/files?where=name:... which is scoped only by
+    # the component id (not by product or topic).
+    td = tmpdir
+    p = td.join("bonjour.txt")
+    p.write("bonjour content")
+    topic = runner.invoke(
+        ["topic-create", "--name", "ospf", "--product-id", product_id]
+    )["topic"]
+
+    component = runner.invoke(
+        [
+            "component-create",
+            "foo",
+            "--type",
+            "foobar",
+            "--topic-id",
+            topic["id"],
+        ]
+    )["component"]
+
+    # upload: the control server sets the file name to the generated
+    # file id, so give the file a human name directly in the DB to
+    # exercise the name resolution path.
+    new_f = runner.invoke(
+        ["component-file-upload", component["id"], "--path", p.strpath]
+    )["component_file"]
+    assert new_f["size"] == 15
+    from dci.db import models2
+
+    session.query(models2.Componentfile).filter(
+        models2.Componentfile.id == new_f["id"]
+    ).update({"name": "bonjour.txt"})
+    session.commit()
+
+    # show by name
+    shown = runner.invoke(
+        ["component-file-show", component["id"], "--file-id", "bonjour.txt"]
+    )["component_file"]
+    assert shown["id"] == new_f["id"]
+    assert shown["size"] == 15
+
+    # download by name
+    runner.invoke_raw(
+        [
+            "component-file-download",
+            component["id"],
+            "--file-id",
+            "bonjour.txt",
+            "--target",
+            td.strpath + "/my_file_by_name",
+        ]
+    )
+    with open(td.strpath + "/my_file_by_name", "r") as f:
+        assert f.read() == "bonjour content"
+
+    # delete by name
+    runner.invoke_raw(
+        [
+            "component-file-delete",
+            component["id"],
+            "--file-id",
+            "bonjour.txt",
+            "--etag",
+            shown["etag"],
+        ]
+    )
+    result = runner.invoke_raw(
+        ["component-file-show", component["id"], "--file-id", new_f["id"]]
+    )
+    assert result.status_code == 404
+
+
 def test_update(runner, product_id):
     topic = runner.invoke(
         ["topic-create", "--name", "osp", "--product-id", product_id]

@@ -13,6 +13,7 @@
 # WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
 # License for the specific language governing permissions and limitations
 # under the License.
+from dciclient.v1.shell_commands import resolver
 from dciclient.v1.shell_commands import user
 from dciclient.v1.shell_commands import team
 from dciclient.v1.shell_commands import product
@@ -126,4 +127,5 @@ command_function = {
 
 
 def run(context, args):
+    resolver.resolve(context, args)
     return command_function[args.command](context, args)

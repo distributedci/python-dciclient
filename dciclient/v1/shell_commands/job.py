@@ -100,7 +100,11 @@ def file_upload(context, args):
 
 def file_download(context, args):
     params = {k: getattr(args, k) for k in ["id", "file_id", "target"]}
-    dci_file.download(context, **params)
+    # api.file.download() intentionally returns None (it streams the file
+    # to `target`); do not "fix" this to return the response, otherwise
+    # shell.print_response would fall back to print(response.text) and
+    # dump the downloaded binary on stdout.
+    return dci_file.download(context, **params)
 
 
 def file_list(context, args):
