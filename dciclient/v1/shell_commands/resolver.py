@@ -135,7 +135,12 @@ def close_matches(value, names, count=3):
 def _list_by_name(context, endpoint, key, value, **kwargs):
     response = base.list(context, endpoint, where="name:%s" % value, **kwargs)
     handle_http_error(response)
-    return response.json().get(key, [])
+    # The server treats a trailing '*' as a substring wildcard, so a
+    # value like 'prod*' could match 'prod-v1'. Only keep exact
+    # (case-insensitive) name matches so a wildcard-ish input never
+    # resolves to a different resource.
+    rows = response.json().get(key, [])
+    return [r for r in rows if (r.get("name") or "").lower() == value.lower()]
 
 
 def _suggest(context, endpoint, key, value, **kwargs):

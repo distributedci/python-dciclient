@@ -89,7 +89,13 @@ def parse_arguments(args, environment={}):
     p.add_argument("--email", required=True)
     p.add_argument("--fullname")
     _create_boolean_flags(p, "--active/--no-active", default=True, dest="state")
-    p.add_argument("--team-id", help="Team id or name")
+    p.add_argument(
+        "--team-id",
+        help=(
+            "Team id (name resolution not supported yet; "
+            "value currently unused by the server schema)"
+        ),
+    )
     p.set_defaults(command="user-create")
 
     p = subparsers.add_parser(
@@ -101,7 +107,13 @@ def parse_arguments(args, environment={}):
     p.add_argument("--fullname", default="")
     p.add_argument("--email")
     p.add_argument("--password")
-    p.add_argument("--team-id", help="Team id or name")
+    p.add_argument(
+        "--team-id",
+        help=(
+            "Team id (name resolution not supported yet; "
+            "value currently unused by the server schema)"
+        ),
+    )
     _create_boolean_flags(p, "--active/--no-active", default=None, dest="state")
     p.set_defaults(command="user-update")
 

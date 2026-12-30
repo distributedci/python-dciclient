@@ -116,6 +116,40 @@ def test_resolve_scoped_file_by_name():
     )
 
 
+def test_resolve_ignores_wildcard_partial_matches(capsys):
+    # The server treats a trailing '*' as a substring wildcard, so a
+    # value like 'prod*' must not resolve to 'prod-v1'.
+    args = argparse.Namespace(command="product-show", id="prod*")
+
+    with patch(
+        "dciclient.v1.shell_commands.resolver.base.list",
+        side_effect=[
+            _make_response(200, {"products": [{"id": "id1", "name": "prod-v1"}]}),
+            _make_response(200, {"products": []}),
+        ],
+    ):
+        with pytest.raises(SystemExit) as exit_error:
+            resolver.resolve(object(), args)
+
+    assert exit_error.value.code == 1
+    assert "no product named 'prod*'" in capsys.readouterr().err
+
+
+def test_resolve_matches_name_case_insensitively():
+    team_id = str(uuid.uuid4())
+    args = argparse.Namespace(command="team-show", id="Admin")
+
+    with patch(
+        "dciclient.v1.shell_commands.resolver.base.list",
+        return_value=_make_response(
+            200, {"teams": [{"id": team_id, "name": "admin"}]}
+        ),
+    ):
+        resolver.resolve(object(), args)
+
+    assert args.id == team_id
+
+
 def test_resolve_unknown_name_exits_with_suggestion(capsys):
     args = argparse.Namespace(command="team-show", id="mytem")
 
